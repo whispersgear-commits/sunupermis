@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { ArrowRight, CalendarCheck, MessageCircle, Wallet } from "lucide-react";
 
 /**
@@ -21,12 +22,12 @@ export function Hero() {
     <section className="relative overflow-hidden bg-asphalt text-white">
       {/* Halo de couleur en fond */}
       <div className="pointer-events-none absolute inset-0">
-        <motion.div
+        <m.div
           className="absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-brand-600/30 blur-3xl"
           animate={reduce ? undefined : { x: [0, 60, 0], y: [0, 40, 0] }}
           transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
         />
-        <motion.div
+        <m.div
           className="absolute -right-32 top-20 h-[420px] w-[420px] rounded-full bg-lane/15 blur-3xl"
           animate={reduce ? undefined : { x: [0, -50, 0], y: [0, 50, 0] }}
           transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
@@ -35,7 +36,7 @@ export function Hero() {
 
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-24 pt-28 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pt-32">
         <div>
-          <motion.span
+          <m.span
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
@@ -43,33 +44,35 @@ export function Hero() {
           >
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-lane" />
             Conçu au Sénégal, pour les auto-écoles d'Afrique
-          </motion.span>
+          </m.span>
 
           <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-6xl">
             {words.map((word, i) => (
-              <motion.span
+              <m.span
                 key={i}
                 className="mr-[0.25em] inline-block"
-                initial={{ opacity: 0, y: 28, filter: "blur(8px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                // Le titre est visible dès le premier affichage (il compte pour la
+                // vitesse perçue) ; seul un léger glissement l'anime.
+                initial={{ y: 18 }}
+                animate={{ y: 0 }}
                 transition={{ duration: 0.6, delay: 0.15 + i * 0.08, ease: [0.22, 1, 0.36, 1] }}
               >
                 {word === "auto-école" ? <span className="text-brand-400">{word}</span> : word}
-              </motion.span>
+              </m.span>
             ))}
           </h1>
 
-          <motion.p
+          <m.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.75 }}
             className="mt-6 max-w-xl text-lg text-slate-300"
           >
-            Élèves, planning des leçons, paiements en plusieurs fois et rappels WhatsApp automatiques. Fini le
+            Élèves, planning des leçons, paiements en plusieurs fois, reçus et rappels WhatsApp. Fini le
             cahier, fini les impayés oubliés.
-          </motion.p>
+          </m.p>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.9 }}
@@ -77,26 +80,26 @@ export function Hero() {
           >
             <Link
               href="/inscription"
-              className="group inline-flex h-12 items-center gap-2 rounded-2xl bg-brand-500 px-6 font-semibold text-white shadow-lg shadow-brand-500/30 transition hover:bg-brand-400"
+              className="group inline-flex h-12 items-center gap-2 rounded-2xl bg-brand-600 px-6 font-semibold text-white shadow-lg shadow-brand-600/30 transition hover:bg-brand-700"
             >
-              Essayer 1 mois gratuit
+              Essayer 3 jours gratuits
               <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
             </Link>
             <a
-              href="#fonctionnalites"
+              href="#apercu"
               className="inline-flex h-12 items-center rounded-2xl border border-white/20 px-6 font-semibold text-white transition hover:bg-white/10"
             >
-              Voir comment ça marche
+              Voir le logiciel
             </a>
-          </motion.div>
-          <motion.p
+          </m.div>
+          <m.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.1 }}
             className="mt-4 text-sm text-slate-400"
           >
-            Sans carte bancaire · Sans engagement · Paiement par Wave
-          </motion.p>
+            3 jours gratuits · Sans moyen de paiement · Sans engagement
+          </m.p>
         </div>
 
         <HeroVisual reduce={!!reduce} />
@@ -105,14 +108,14 @@ export function Hero() {
       {/* La route */}
       <div className="relative h-20 bg-asphalt-2">
         <div className="lane-dashes absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 opacity-80" />
-        <motion.div
+        <m.div
           className="absolute top-1/2 -translate-y-[85%]"
           initial={{ x: "-20vw" }}
           animate={reduce ? { x: "10vw" } : { x: ["-20vw", "110vw"] }}
           transition={{ duration: 9, repeat: Infinity, ease: "linear", repeatDelay: 1 }}
         >
           <Car />
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );
@@ -120,63 +123,36 @@ export function Hero() {
 
 function HeroVisual({ reduce }: { reduce: boolean }) {
   const cards = [
-    { icon: CalendarCheck, title: "Leçon confirmée", text: "Awa · demain 10 h avec M. Diop", tone: "bg-brand-500" },
-    { icon: Wallet, title: "Paiement reçu", text: "50 000 FCFA par Wave", tone: "bg-lane text-asphalt" },
-    { icon: MessageCircle, title: "Rappel envoyé", text: "12 élèves prévenus sur WhatsApp", tone: "bg-[#25D366]" },
+    { icon: CalendarCheck, title: "Leçon faite", text: "Fatou · 08:00 avec Modou Diouf", tone: "bg-brand-500" },
+    { icon: Wallet, title: "Reçu REC-2026-0019", text: "50 000 FCFA par Wave", tone: "bg-lane text-asphalt" },
+    { icon: MessageCircle, title: "Rappels de demain", text: "8 élèves prévenus sur WhatsApp", tone: "bg-[#25D366]" },
   ];
 
   return (
     <div className="relative mx-auto w-full max-w-sm">
       {/* Téléphone */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 40, rotate: -4 }}
         animate={{ opacity: 1, y: 0, rotate: -2 }}
         transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
         className="relative rounded-[2.5rem] border border-white/15 bg-white/5 p-3 shadow-2xl backdrop-blur"
       >
-        <div className="rounded-[2rem] bg-white p-5 text-asphalt">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-slate-500">Aujourd'hui</p>
-            <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-700">8 leçons</span>
-          </div>
-          <p className="mt-1 text-2xl font-extrabold">285 000 FCFA</p>
-          <p className="text-xs text-slate-500">encaissés cette semaine</p>
-
-          <div className="mt-4 flex h-20 items-end gap-1.5">
-            {[40, 65, 45, 80, 55, 95, 70].map((h, i) => (
-              <motion.div
-                key={i}
-                className="flex-1 rounded-t-md bg-brand-500"
-                initial={{ height: 0 }}
-                animate={{ height: `${h}%` }}
-                transition={{ duration: 0.8, delay: 0.8 + i * 0.07, ease: [0.22, 1, 0.36, 1] }}
-                style={{ opacity: i === 5 ? 1 : 0.35 }}
-              />
-            ))}
-          </div>
-
-          <div className="mt-4 space-y-2">
-            {["08:00 · Awa Fall", "10:00 · Moussa Sarr", "14:00 · Fatou Ndiaye"].map((row, i) => (
-              <motion.div
-                key={row}
-                initial={{ opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 1.2 + i * 0.12 }}
-                className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs"
-              >
-                <span className="font-medium">{row}</span>
-                <span className={i === 0 ? "font-semibold text-brand-600" : "text-slate-400"}>
-                  {i === 0 ? "Faite ✓" : "Prévue"}
-                </span>
-              </motion.div>
-            ))}
-          </div>
+        {/* Vraie capture du tableau de bord, données de démonstration. */}
+        <div className="relative aspect-[390/640] overflow-hidden rounded-[2rem] bg-white">
+          <Image
+            src="/screens/m-accueil.webp"
+            alt="Tableau de bord SunuPermis sur téléphone : encaissé ce mois, impayés en retard, leçons du jour, prochaine leçon"
+            fill
+            priority
+            sizes="(max-width: 640px) 85vw, 360px"
+            className="object-cover object-top"
+          />
         </div>
-      </motion.div>
+      </m.div>
 
       {/* Notifications flottantes */}
       {cards.map((card, i) => (
-        <motion.div
+        <m.div
           key={card.title}
           initial={{ opacity: 0, scale: 0.8, x: i % 2 ? 30 : -30 }}
           animate={
@@ -201,7 +177,7 @@ function HeroVisual({ reduce }: { reduce: boolean }) {
             <span className="block text-sm font-semibold">{card.title}</span>
             <span className="block truncate text-xs text-slate-400">{card.text}</span>
           </span>
-        </motion.div>
+        </m.div>
       ))}
     </div>
   );

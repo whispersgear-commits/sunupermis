@@ -1,11 +1,13 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useSheet } from "./sheet";
 
 /**
  * Formulaire relié à une action serveur. L'action rend `{ error }` ou
@@ -16,6 +18,8 @@ import { cn } from "@/lib/utils";
 export interface FormState {
   error?: string;
   success?: string;
+  /** Suite proposée dans la notification (ex. « Voir le reçu »). */
+  link?: { label: string; href: string };
 }
 
 type Action = (state: FormState, fd: FormData) => Promise<FormState>;
@@ -34,25 +38,30 @@ export function ActionForm({
   onSuccess?: () => void;
 }) {
   const [state, formAction] = useActionState(action, {});
+  const router = useRouter();
   const ref = useRef<HTMLFormElement>(null);
   // Les options sont lues au moment du succès, pas à chaque rendu : l'effet
   // ne doit se déclencher qu'à l'arrivée d'une nouvelle réponse du serveur.
-  const options = useRef({ resetOnSuccess, onSuccess });
-  options.current = { resetOnSuccess, onSuccess };
+  // Dans un panneau, un succès le referme.
+  const sheet = useSheet();
+  const options = useRef({ resetOnSuccess, onSuccess, sheet });
+  options.current = { resetOnSuccess, onSuccess, sheet };
 
   useEffect(() => {
     if (state.success) {
-      toast.success(state.success);
+      const link = state.link;
+      toast.success(state.success, link ? { duration: 10000, action: { label: link.label, onClick: () => router.push(link.href) } } : undefined);
       if (options.current.resetOnSuccess) ref.current?.reset();
       options.current.onSuccess?.();
+      options.current.sheet?.close();
     }
-  }, [state]);
+  }, [state, router]);
 
   return (
     <form ref={ref} action={formAction} className={className}>
       <AnimatePresence>
         {state.error && (
-          <motion.p
+          <m.p
             key={state.error}
             role="alert"
             initial={{ opacity: 0, y: -6, height: 0 }}
@@ -61,7 +70,7 @@ export function ActionForm({
             className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
           >
             {state.error}
-          </motion.p>
+          </m.p>
         )}
       </AnimatePresence>
       {children}
@@ -80,7 +89,7 @@ export function Submit({
 }) {
   const { pending } = useFormStatus();
   return (
-    <motion.button
+    <m.button
       type="submit"
       disabled={pending}
       whileTap={{ scale: 0.97 }}
@@ -94,6 +103,6 @@ export function Submit({
     >
       {pending && <Loader2 className="h-4 w-4 animate-spin" />}
       {children}
-    </motion.button>
+    </m.button>
   );
 }

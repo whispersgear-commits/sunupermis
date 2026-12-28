@@ -1,18 +1,18 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { ActionForm, Submit, type FormState } from "@/components/ui/form";
 import { Field, Input, Select, Textarea } from "@/components/ui/fields";
-import { dayMonth, money, todayIso } from "@/lib/format";
+import { dayMonth, groupDigits, money, todayIso } from "@/lib/format";
 
 /**
  * Inscription d'un élève. L'échéancier se dessine en direct pendant qu'on
  * tape le prix et le nombre de tranches : la secrétaire voit ce que l'élève
  * va payer, et quand, avant d'enregistrer.
  */
-export function StudentForm({ action }: { action: (s: FormState, fd: FormData) => Promise<FormState> }) {
-  const [price, setPrice] = useState("150000");
+export function StudentForm({ action, agencies = [] }: { action: (s: FormState, fd: FormData) => Promise<FormState>; agencies?: string[] }) {
+  const [price, setPrice] = useState("150 000");
   const [parts, setParts] = useState("3");
   const [first, setFirst] = useState(todayIso());
 
@@ -53,6 +53,17 @@ export function StudentForm({ action }: { action: (s: FormState, fd: FormData) =
             <Field label="Leçons de conduite prévues">
               <Input name="hours_planned" type="number" min={0} defaultValue={20} />
             </Field>
+            {agencies.length > 0 && (
+              <Field label="Agence">
+                <Select name="agency" defaultValue={agencies[0]} required>
+                  {agencies.map((a) => (
+                    <option key={a} value={a}>
+                      {a}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            )}
             <Field label="Notes" className="sm:col-span-2">
               <Textarea name="notes" placeholder="Disponibilités, remarques…" />
             </Field>
@@ -63,7 +74,10 @@ export function StudentForm({ action }: { action: (s: FormState, fd: FormData) =
           <h2 className="mb-4 font-bold">Forfait et paiement</h2>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Prix du forfait (FCFA)">
-              <Input name="package_price" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} />
+              <Input name="package_price" inputMode="numeric" value={price} onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, "");
+                  setPrice(digits ? groupDigits(Number(digits)) : "");
+                }} />
             </Field>
             <Field label="Nombre de tranches">
               <Select name="installments" value={parts} onChange={(e) => setParts(e.target.value)}>
@@ -99,7 +113,7 @@ export function StudentForm({ action }: { action: (s: FormState, fd: FormData) =
           <ul className="mt-5 space-y-2">
             <AnimatePresence initial={false}>
               {schedule.map((row, i) => (
-                <motion.li
+                <m.li
                   key={`${i}-${row.date}`}
                   layout
                   initial={{ opacity: 0, x: 16 }}
@@ -113,11 +127,11 @@ export function StudentForm({ action }: { action: (s: FormState, fd: FormData) =
                     {dayMonth(row.date)}
                   </span>
                   <span className="font-bold">{money(row.amount)}</span>
-                </motion.li>
+                </m.li>
               ))}
             </AnimatePresence>
           </ul>
-          <Submit className="mt-6 w-full bg-brand-500 hover:bg-brand-400">Inscrire l'élève</Submit>
+          <Submit className="mt-6 w-full">Inscrire l'élève</Submit>
         </div>
       </aside>
     </ActionForm>

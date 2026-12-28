@@ -1,17 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { SunuAgenceBadge } from "@/components/sunu-agence-badge";
+import { PLAN_HIGHLIGHTS, PLANS as PLAN_DEFS, type PlanId } from "@/lib/plans";
+import { PlanComparison } from "@/components/app/plan-comparison";
+import { LegalLinks } from "@/components/legal/legal-page";
 import { useEffect, useRef, useState } from "react";
-import {
-  AnimatePresence,
-  animate,
-  motion,
-  useInView,
-  useMotionValueEvent,
-  useScroll,
-  useTransform,
-} from "motion/react";
+import { AnimatePresence, animate, m as mo, useInView, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import {
   BarChart3,
   CalendarDays,
@@ -19,6 +13,7 @@ import {
   ChevronDown,
   FileCheck2,
   MessageCircle,
+  QrCode,
   Smartphone,
   Users,
   Wallet,
@@ -26,13 +21,15 @@ import {
 import { Logo } from "@/components/logo";
 import { cn } from "@/lib/utils";
 import { groupDigits } from "@/lib/format";
+import { SunuAgence } from "@/components/sunu-agence";
+import { LEGAL } from "@/lib/legal";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 /** Apparition au défilement, réutilisée par toutes les sections. */
 function Reveal({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
   return (
-    <motion.div
+    <mo.div
       className={className}
       initial={{ opacity: 0, y: 32 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -40,7 +37,7 @@ function Reveal({ children, delay = 0, className }: { children: React.ReactNode;
       transition={{ duration: 0.7, delay, ease }}
     >
       {children}
-    </motion.div>
+    </mo.div>
   );
 }
 
@@ -54,7 +51,7 @@ export function Nav() {
   useMotionValueEvent(scrollY, "change", (y) => setSolid(y > 40));
 
   return (
-    <motion.header
+    <mo.header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-colors duration-300",
         solid ? "border-b border-white/10 bg-asphalt/85 backdrop-blur-xl" : "bg-transparent",
@@ -66,6 +63,9 @@ export function Nav() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Logo light />
         <nav className="flex items-center gap-1 text-sm font-semibold">
+          <a href="#apercu" className="hidden rounded-lg px-3 py-2 text-slate-300 hover:text-white md:block">
+            Aperçu
+          </a>
           <a href="#fonctionnalites" className="hidden rounded-lg px-3 py-2 text-slate-300 hover:text-white md:block">
             Fonctionnalités
           </a>
@@ -83,7 +83,7 @@ export function Nav() {
           </Link>
         </nav>
       </div>
-    </motion.header>
+    </mo.header>
   );
 }
 
@@ -114,7 +114,7 @@ export function Stats() {
   const stats = [
     { value: 5, suffix: " min", label: "pour inscrire un élève et son échéancier" },
     { value: 0, suffix: "", label: "double réservation : la base les refuse" },
-    { value: 30, suffix: " jours", label: "d'essai gratuit, sans limite" },
+    { value: 3, suffix: " jours", label: "d'essai gratuit, toutes les fonctions" },
     { value: 1, suffix: " clic", label: "pour relancer un impayé sur WhatsApp" },
   ];
   return (
@@ -160,6 +160,11 @@ const FEATURES = [
     text: "Coordonnées, type de permis, heures faites, solde, examens : tout au même endroit.",
   },
   {
+    icon: QrCode,
+    title: "Reçus avec QR code",
+    text: "Chaque paiement donne un reçu numéroté, envoyé sur WhatsApp et vérifiable par l'élève.",
+  },
+  {
     icon: BarChart3,
     title: "Le patron voit tout, de partout",
     text: "Encaissements, impayés, leçons de la semaine : votre tableau de bord sur votre téléphone, même en voyage.",
@@ -185,7 +190,7 @@ export function Features() {
 
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           {FEATURES.map((f, i) => (
-            <motion.div
+            <mo.div
               key={f.title}
               className={cn(
                 "group relative overflow-hidden rounded-3xl border border-line bg-surface p-7",
@@ -203,7 +208,7 @@ export function Features() {
               </span>
               <h3 className="mt-5 text-lg font-bold">{f.title}</h3>
               <p className="mt-2 max-w-md text-muted">{f.text}</p>
-            </motion.div>
+            </mo.div>
           ))}
         </div>
       </div>
@@ -263,7 +268,7 @@ export function WhatsAppDemo() {
           </div>
           <div className="space-y-2.5">
             {messages.map((m, i) => (
-              <motion.div
+              <mo.div
                 key={i}
                 initial={{ opacity: 0, y: 16, scale: 0.92 }}
                 animate={inView ? { opacity: 1, y: 0, scale: 1 } : {}}
@@ -274,7 +279,7 @@ export function WhatsAppDemo() {
                 )}
               >
                 {m.text}
-              </motion.div>
+              </mo.div>
             ))}
           </div>
         </div>
@@ -309,11 +314,11 @@ export function Steps() {
 
         <div ref={ref} className="relative mt-14">
           <div className="absolute bottom-0 left-6 top-0 w-1 rounded-full bg-line" />
-          <motion.div className="absolute bottom-0 left-6 top-0 w-1 origin-top rounded-full bg-brand-500" style={{ scaleY }} />
+          <mo.div className="absolute bottom-0 left-6 top-0 w-1 origin-top rounded-full bg-brand-500" style={{ scaleY }} />
           <ol className="space-y-10">
             {steps.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.05}>
-                <li className="relative flex gap-6">
+              <li key={s.title} className="relative">
+                <Reveal delay={i * 0.05} className="relative flex gap-6">
                   <span className="relative z-10 grid h-13 w-13 shrink-0 place-items-center rounded-2xl border-4 border-bg bg-brand-600 text-white shadow-lg">
                     <s.icon className="h-5 w-5" />
                   </span>
@@ -322,8 +327,8 @@ export function Steps() {
                     <h3 className="text-xl font-bold">{s.title}</h3>
                     <p className="mt-1 text-muted">{s.text}</p>
                   </div>
-                </li>
-              </Reveal>
+                </Reveal>
+              </li>
             ))}
           </ol>
         </div>
@@ -336,11 +341,15 @@ export function Steps() {
 // Tarifs
 // ---------------------------------------------------------------------------
 
-const PLANS = [
-  { name: "Essentiel", price: "15 000", for: "1 ou 2 voitures", features: ["Élèves illimités", "Planning et paiements", "Rappels WhatsApp", "1 utilisateur"] },
-  { name: "Pro", price: "25 000", for: "3 à 6 voitures", features: ["Tout Essentiel", "Tableau de bord complet", "Suivi des examens", "5 utilisateurs"], featured: true },
-  { name: "Multi-agences", price: "50 000", for: "Plusieurs agences", features: ["Tout Pro", "Plusieurs agences", "Utilisateurs illimités", "Assistance prioritaire"] },
-];
+// Mêmes formules et mêmes lignes que l'inscription et la page Abonnement.
+const PLANS = (Object.keys(PLAN_DEFS) as PlanId[]).map((id) => ({
+  id,
+  name: PLAN_DEFS[id].name,
+  price: groupDigits(PLAN_DEFS[id].price),
+  for: PLAN_DEFS[id].pitch,
+  features: PLAN_HIGHLIGHTS[id],
+  featured: id === "pro",
+}));
 
 export function Pricing() {
   const [annual, setAnnual] = useState(false);
@@ -359,7 +368,7 @@ export function Pricing() {
                 className="relative rounded-xl px-4 py-2"
               >
                 {annual === value && (
-                  <motion.span layoutId="billing" className="absolute inset-0 rounded-xl bg-brand-600" transition={{ type: "spring", stiffness: 400, damping: 30 }} />
+                  <mo.span layoutId="billing" className="absolute inset-0 rounded-xl bg-brand-600" transition={{ type: "spring", stiffness: 400, damping: 30 }} />
                 )}
                 <span className={cn("relative", annual === value ? "text-white" : "text-muted")}>
                   {value ? "Annuel · 2 mois offerts" : "Mensuel"}
@@ -375,7 +384,7 @@ export function Pricing() {
             const shown = annual ? Math.round((monthly * 10) / 12) : monthly;
             return (
               <Reveal key={p.name} delay={i * 0.1}>
-                <motion.div
+                <mo.div
                   whileHover={{ y: -8 }}
                   className={cn(
                     "relative h-full rounded-3xl border p-7",
@@ -389,7 +398,7 @@ export function Pricing() {
                   <p className={cn("text-sm", p.featured ? "text-slate-400" : "text-muted")}>{p.for}</p>
                   <p className="mt-5 flex items-baseline gap-1">
                     <AnimatePresence mode="popLayout" initial={false}>
-                      <motion.span
+                      <mo.span
                         key={shown}
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -397,32 +406,35 @@ export function Pricing() {
                         className="text-4xl font-extrabold tracking-tight"
                       >
                         {groupDigits(shown)}
-                      </motion.span>
+                      </mo.span>
                     </AnimatePresence>
                     <span className={p.featured ? "text-slate-400" : "text-muted"}>FCFA / mois</span>
                   </p>
                   <ul className="mt-6 space-y-2.5 text-sm">
                     {p.features.map((f) => (
-                      <li key={f} className="flex items-center gap-2.5">
-                        <Check className={cn("h-4 w-4", p.featured ? "text-lane" : "text-brand-600")} strokeWidth={3} />
+                      <li key={f} className="flex items-start gap-2.5">
+                        <Check className={cn("mt-0.5 h-4 w-4 shrink-0", p.featured ? "text-lane" : "text-brand-600")} strokeWidth={3} />
                         {f}
                       </li>
                     ))}
                   </ul>
                   <Link
-                    href="/inscription"
+                    href={`/inscription?plan=${p.id}&mois=${annual ? 12 : 1}`}
                     className={cn(
                       "mt-8 flex h-11 items-center justify-center rounded-xl font-semibold transition",
-                      p.featured ? "bg-brand-500 text-white hover:bg-brand-400" : "border border-line hover:border-brand-600 hover:text-brand-700",
+                      p.featured ? "bg-brand-600 text-white hover:bg-brand-700" : "border border-line hover:border-brand-600 hover:text-brand-700",
                     )}
                   >
-                    Commencer gratuitement
+                    Essayer 3 jours gratuits
                   </Link>
-                </motion.div>
+                </mo.div>
               </Reveal>
             );
           })}
         </div>
+        <Reveal>
+          <PlanComparison className="mx-auto mt-12 max-w-4xl" />
+        </Reveal>
       </div>
     </section>
   );
@@ -435,7 +447,8 @@ export function Pricing() {
 const FAQ = [
   { q: "Faut-il installer quelque chose ?", a: "Non. SunuPermis s'ouvre dans le navigateur du téléphone ou de l'ordinateur. Vous pouvez l'ajouter à l'écran d'accueil comme une application." },
   { q: "Mes élèves doivent-ils télécharger une application ?", a: "Non. Ils reçoivent leurs rappels sur WhatsApp, qu'ils utilisent déjà." },
-  { q: "Comment je paie l'abonnement ?", a: "Chaque mois par Wave ou Orange Money, sans engagement. Le premier mois est offert." },
+  { q: "Y a-t-il un essai gratuit ?", a: "Oui : 3 jours avec toutes les fonctions, sans moyen de paiement à donner. À la fin de l'essai, vous choisissez de continuer ou non ; vos données restent gardées." },
+  { q: "Comment je paie l'abonnement ?", a: "En ligne, par Wave, Orange Money ou carte bancaire. Au mois ou à l'année (2 mois offerts), sans engagement ni renouvellement automatique." },
   { q: "Mes données sont-elles protégées ?", a: "Chaque auto-école ne voit que ses propres données : la séparation est garantie par la base elle-même, pas seulement par l'écran." },
   { q: "Et si ma connexion est lente ?", a: "Les pages sont légères et fonctionnent en 3G. Les données sont sauvegardées en ligne : rien n'est perdu si votre téléphone se casse." },
 ];
@@ -458,20 +471,20 @@ export function Faq() {
                   aria-expanded={open === i}
                 >
                   {item.q}
-                  <motion.span animate={{ rotate: open === i ? 180 : 0 }} transition={{ duration: 0.25 }}>
+                  <mo.span animate={{ rotate: open === i ? 180 : 0 }} transition={{ duration: 0.25 }}>
                     <ChevronDown className="h-5 w-5 text-muted" />
-                  </motion.span>
+                  </mo.span>
                 </button>
                 <AnimatePresence initial={false}>
                   {open === i && (
-                    <motion.div
+                    <mo.div
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.3, ease }}
                     >
                       <p className="px-5 pb-5 text-muted">{item.a}</p>
-                    </motion.div>
+                    </mo.div>
                   )}
                 </AnimatePresence>
               </div>
@@ -495,13 +508,13 @@ export function FinalCta() {
           <div className="lane-dashes absolute inset-x-0 bottom-8 h-1.5 opacity-60" />
           <h2 className="relative text-3xl font-extrabold tracking-tight sm:text-5xl">Votre auto-école mérite mieux qu'un cahier.</h2>
           <p className="relative mx-auto mt-4 max-w-xl text-lg text-brand-50/90">
-            Créez votre école maintenant. Un mois gratuit, sans carte bancaire.
+            Essayez gratuitement pendant 3 jours. Prête en 2 minutes, sans moyen de paiement.
           </p>
-          <motion.div className="relative mt-8 inline-block" whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
-            <Link href="/inscription" className="inline-flex h-12 items-center rounded-2xl bg-white px-7 font-bold text-brand-700 shadow-xl">
-              Créer mon auto-école
+          <mo.div className="relative mt-8 inline-block" whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
+            <Link href="/inscription" className="inline-flex h-12 items-center rounded-2xl bg-white px-7 font-bold text-brand-800 shadow-xl">
+              Commencer l'essai gratuit
             </Link>
-          </motion.div>
+          </mo.div>
         </div>
       </Reveal>
     </section>
@@ -513,8 +526,15 @@ export function Footer() {
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-muted sm:flex-row sm:px-6">
         <Logo />
-        <p>© {new Date().getFullYear()} SunuPermis · Dakar, Sénégal</p>
-        <SunuAgenceBadge />
+        <LegalLinks className="justify-center text-sm" />
+        <p className="text-center sm:text-right">
+          © {new Date().getFullYear()} {LEGAL.editor}
+          <br />
+          <span className="text-xs">NINEA {LEGAL.ninea} · RCCM {LEGAL.rccm}</span>
+        </p>
+      </div>
+      <div className="flex justify-center border-t border-line px-4 py-4">
+        <SunuAgence />
       </div>
     </footer>
   );
